@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MedStudy">
+    <meta name="theme-color" content="#2563eb">
+    <title>MedStudy Complete - 医学生AI学習管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --primary-light: #dbeafe;
+            --secondary: #7c3aed;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafb;
+            --bg-tertiary: #f3f4f6;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+            --border-light: #f3f4f6;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-left: env(safe-area-inset-left, 0px);
+            --safe-right: env(safe-area-inset-right, 0px);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #0f172a;
+                --bg-secondary: #1e293b;
+                --bg-tertiary: #334155;
+                --text-primary: #f1f5f9;
+                --text-secondary: #94a3b8;
+                --border: #475569;
+                --border-light: #334155;
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding-top: var(--safe-top);
+            padding-left: var(--safe-left);
+            padding-right: var(--safe-right);
+        }
+
+        .app-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        .container {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 16px;
+            padding-bottom: calc(60px + var(--safe-bottom) + 16px);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 16px;
+            padding-top: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+
+        header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* ボトムナビゲーション */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding-bottom: var(--safe-bottom);
+            z-index: 100;
+            box-shadow: 0 -2px 4px rgba(0,0,0,0.05);
+        }
+
+        .nav-item {
+            flex: 1;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: var(--text-secondary);
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+            -webkit-user-select: none;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-item span:first-child {
+            font-size: 20px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .grid {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .grid-auto {
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        }
+
+        .grid-full {
+            grid-template-columns: 1fr;
+        }
+
+        .card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+            -webkit-user-select: text;
+        }
+
+        .card.clickable {
+            cursor: pointer;
+        }
+
+        .card.clickable:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 8px 0;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: inherit;
+            transition: all 0.2s;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        input[type="number"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .btn {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            -webkit-appearance: none;
+            -webkit-user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+            min-height: 44px;
+        }
+
+        .btn-primary:active {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            width: 100%;
+            min-height: 44px;
+        }
+
+        .btn-success:active {
+            background: #059669;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 12px;
+            width: auto;
+            min-height: 32px;
+            margin: 4px 4px 4px 0;
+        }
+
+        .question-box {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            -webkit-user-select: text;
+        }
+
+        .question-box:active {
+            transform: scale(0.98);
+        }
+
+        .question-box.fill-blank {
+            border-left: 4px solid var(--primary);
+        }
+
+        .question-box.review-due {
+            border-left: 4px solid var(--warning);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .question-type {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 16px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .type-auto {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+        }
+
+        .type-review {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .question-content {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            margin: 10px 0;
+        }
+
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        .progress-bar {
+            background: var(--border);
+            border-radius: 10px;
+            height: 6px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            -webkit-user-select: text;
+        }
+
+        .alert-info {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .subject-chip {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            margin: 4px 4px 4px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            -webkit-user-select: none;
+        }
+
+        .subject-chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .subject-chip:active {
+            transform: scale(0.95);
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .timeline-item:not(:last-child)::before {
+            content: '';
+            position: absolute;
+            left: 13px;
+            top: 36px;
+            width: 2px;
+            height: calc(100% + 20px);
+            background: var(--border);
+        }
+
+        .timeline-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .timeline-content {
+            flex: 1;
+            padding-top: 2px;
+        }
+
+        .timeline-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 2px;
+        }
+
+        .timeline-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .timeline-description {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .retention-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            gap: 6px;
+            height: 150px;
+            padding: 15px 8px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 6px 6px 0 0;
+            min-height: 10px;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -22px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 8px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chart-value {
+            position: absolute;
+            top: -20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            align-items: flex-end;
+            justify-content: center;
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            border-radius: 20px 20px 0 0;
+            padding: 20px;
+            padding-bottom: calc(20px + var(--safe-bottom));
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 8px;
+            min-width: 44px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-mini {
+            background: var(--bg-secondary);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-mini-number {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-mini-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        thead {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            padding: 10px 8px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 11px;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .subject-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        /* iPad 横向き */
+        @media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+            .container {
+                padding-bottom: calc(0px + var(--safe-bottom) + 16px);
+            }
+
+            .bottom-nav {
+                display: none;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+
+            .grid-auto {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .stat-card {
+                padding: 20px;
+            }
+
+            .stat-number {
+                font-size: 32px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+
+        /* iPad 縦向き */
+        @media (min-width: 600px) and (max-width: 800px) {
+            .container {
+                max-width: 100%;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+
+            .grid-auto {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stat-card {
+                padding: 18px;
+            }
+
+            .stat-number {
+                font-size: 30px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .btn {
+                font-size: 15px;
+                padding: 13px 18px;
+            }
+
+            input, textarea, select {
+                font-size: 16px;
+            }
+        }
+
+        /* 標準スマートフォン */
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 18px;
+            }
+
+            header p {
+                font-size: 11px;
+            }
+
+            .stat-number {
+                font-size: 24px;
+            }
+
+            .card {
+                padding: 14px;
+                margin-bottom: 10px;
+            }
+
+            .question-content {
+                font-size: 13px;
+            }
+
+            .grid-auto {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ダークモード対応 */
+        @supports (padding: max(0px)) {
+            body {
+                padding-right: max(16px, var(--safe-right));
+                padding-left: max(16px, var(--safe-left));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <header>
+            <h1>🏥 MedStudy</h1>
+            <p>AI学習管理システム</p>
+        </header>
+
+        <div class="container">
+            <!-- ダッシュボード -->
+            <div id="dashboard" class="tab-content active">
+                <div class="grid grid-auto">
+                    <div class="stat-card">
+                        <div class="stat-label">テストまで</div>
+                        <div class="stat-number" id="daysLeft">-</div>
+                        <div class="card-subtitle">日</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">総問題数</div>
+                        <div class="stat-number" id="totalQuestions">0</div>
+                        <div class="card-subtitle">問</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">進捗</div>
+                        <div class="stat-number" id="progressPercent">0%</div>
+                        <div class="progress-bar" style="margin: 8px 0;">
+                            <div class="progress-fill" id="progressBar" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📌 本日のタスク</div>
+                    </div>
+                    <div id="todayTasksContent" style="-webkit-user-select: text;">
+                        <p style="text-align: center; color: var(--text-secondary); padding: 16px; font-size: 13px;">
+                            テストスケジュールを設定してください
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📖 教科別進捗</div>
+                    </div>
+                    <div id="subjectProgressContent" style="-webkit-user-select: text;">
+                        <p style="text-align: center; color: var(--text-secondary); padding: 16px; font-size: 13px;">
+                            問題を生成してください
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- テストスケジュール -->
+            <div id="test-schedule" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📅 テスト設定</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>テスト名</label>
+                        <input type="text" id="testName" placeholder="例) 生理学試験">
+                    </div>
+
+                    <div class="form-group">
+                        <label>テスト日</label>
+                        <input type="date" id="testDate">
+                    </div>
+
+                    <div class="form-group">
+                        <label>教科</label>
+                        <select id="testSubject">
+                            <option value="">選択</option>
+                            <option value="anatomy">解剖学</option>
+                            <option value="physiology">生理学</option>
+                            <option value="biochemistry">生化学</option>
+                            <option value="pharmacology">薬理学</option>
+                            <option value="pathology">病理学</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>目標点数</label>
+                        <input type="number" id="targetScore" placeholder="80" min="0" max="100">
+                    </div>
+
+                    <button class="btn btn-primary" onclick="setTestSchedule()">💾 保存</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📋 テスト一覧</div>
+                    </div>
+                    <div id="testListContent" style="-webkit-user-select: text;">
+                        <p style="font-size: 12px; color: var(--text-secondary);">テストはまだ設定されていません</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- スライド分析 -->
+            <div id="upload-analyze" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🤖 スライド分析</div>
+                        <div class="card-subtitle">内容をコピペしてAIに分析させます</div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        💡 スライドテキストを貼り付けると問題が自動生成されます
+                    </div>
+
+                    <div class="form-group">
+                        <label>スライドテキスト</label>
+                        <textarea id="slideText" placeholder="スライドをペーストしてください..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>教科</label>
+                        <select id="uploadSubject">
+                            <option value="">選択</option>
+                            <option value="anatomy">解剖学</option>
+                            <option value="physiology">生理学</option>
+                            <option value="biochemistry">生化学</option>
+                            <option value="pharmacology">薬理学</option>
+                            <option value="pathology">病理学</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>難易度</label>
+                        <select id="uploadDifficulty">
+                            <option value="basic">基礎</option>
+                            <option value="intermediate" selected>中級</option>
+                            <option value="advanced">応用</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="analyzeSlide()" id="analyzeBtn">
+                        🤖 分析開始
+                    </button>
+
+                    <div id="loadingState" style="margin-top: 16px; display: none; text-align: center;">
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <div class="loading"></div>
+                            <span style="font-size: 13px;">分析中...</span>
+                        </div>
+                    </div>
+
+                    <div id="analysisMessage" style="margin-top: 12px; display: none;"></div>
+                </div>
+            </div>
+
+            <!-- 教科別管理 -->
+            <div id="subjects" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📚 教科選択</div>
+                    </div>
+                    <div id="subjectChips" style="line-height: 1.8;"></div>
+                </div>
+
+                <div id="selectedSubjectContent"></div>
+            </div>
+
+            <!-- 復習スケジュール -->
+            <div id="review-schedule" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📈 忘却曲線</div>
+                    </div>
+
+                    <p style="color: var(--text-secondary); font-size: 12px; margin-bottom: 12px;">
+                        エビングハウスの忘却曲線に従い、最適なタイミングで復習します。
+                    </p>
+
+                    <div class="retention-chart">
+                        <div class="chart-bar" style="height: 95%;"><div class="chart-value">95%</div><div class="chart-label">直後</div></div>
+                        <div class="chart-bar" style="height: 35%;"><div class="chart-value">35%</div><div class="chart-label">1日</div></div>
+                        <div class="chart-bar" style="height: 40%;"><div class="chart-value">40%</div><div class="chart-label">3日</div></div>
+                        <div class="chart-bar" style="height: 55%;"><div class="chart-value">55%</div><div class="chart-label">1週</div></div>
+                        <div class="chart-bar" style="height: 70%;"><div class="chart-value">70%</div><div class="chart-label">2週</div></div>
+                        <div class="chart-bar" style="height: 85%;"><div class="chart-value">85%</div><div class="chart-label">1月</div></div>
+                        <div class="chart-bar" style="height: 95%;"><div class="chart-value">95%</div><div class="chart-label">定着</div></div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot">1</div>
+                        <div class="timeline-content">
+                            <div class="timeline-label">学習直後</div>
+                            <div class="timeline-title">初期学習</div>
+                            <div class="timeline-description">新しい知識を学習。確認問題で理解度チェック</div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot">2</div>
+                        <div class="timeline-content">
+                            <div class="timeline-label">1日後</div>
+                            <div class="timeline-title">第1回復習</div>
+                            <div class="timeline-description">定着率33%。重要知識の問題を出題</div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot">3</div>
+                        <div class="timeline-content">
+                            <div class="timeline-label">3日後</div>
+                            <div class="timeline-title">第2回復習</div>
+                            <div class="timeline-description">定着率35%。応用問題に進む</div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot">4</div>
+                        <div class="timeline-content">
+                            <div class="timeline-label">1週間後</div>
+                            <div class="timeline-title">第3回復習</div>
+                            <div class="timeline-description">定着率50%。記述問題で確認</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🔄 今日の復習</div>
+                    </div>
+                    <div id="reviewQuestionsContent" style="-webkit-user-select: text;">
+                        <p style="text-align: center; color: var(--text-secondary); padding: 16px; font-size: 13px;">
+                            復習対象の問題が表示されます
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 設定 -->
+            <div id="settings" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">⚙️ API設定</div>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <span>⚠️</span>
+                        <div style="font-size: 12px;">
+                            <a href="https://console.anthropic.com/account/keys" target="_blank" style="color: var(--primary); text-decoration: underline;">
+                                Anthropic Console
+                            </a> からAPI キーを取得してください
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>API キー</label>
+                        <input type="password" id="apiKey" placeholder="sk-ant-...">
+                    </div>
+
+                    <button class="btn btn-success" onclick="saveSettings()">✅ 保存</button>
+
+                    <div id="settingsSaved" style="margin-top: 12px; display: none;">
+                        <div class="alert alert-success">✅ 保存しました！</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📊 データ管理</div>
+                    </div>
+
+                    <button class="btn btn-primary" style="margin-bottom: 8px;" onclick="exportData()">📥 エクスポート</button>
+                    <button class="btn btn-primary" style="margin-bottom: 8px;" onclick="importData()">📤 インポート</button>
+                    <button class="btn btn-danger" onclick="resetAllData()">🗑️ 全削除</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ボトムナビゲーション -->
+        <div class="bottom-nav">
+            <button class="nav-item active" onclick="switchTab('dashboard')">
+                <span>📊</span>
+                <span>ホーム</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('upload-analyze')">
+                <span>🤖</span>
+                <span>分析</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('subjects')">
+                <span>📚</span>
+                <span>教科</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('review-schedule')">
+                <span>🔄</span>
+                <span>復習</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('test-schedule')">
+                <span>📅</span>
+                <span>テスト</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('settings')">
+                <span>⚙️</span>
+                <span>設定</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- モーダル -->
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>📚 詳細</span>
+                <button class="modal-close" onclick="closeModal('reviewModal')">✕</button>
+            </div>
+            <div id="modalContent" style="-webkit-user-select: text;"></div>
+        </div>
+    </div>
+
+    <script>
+        const SUBJECTS = {
+            'anatomy': '解剖学',
+            'physiology': '生理学',
+            'biochemistry': '生化学',
+            'pharmacology': '薬理学',
+            'pathology': '病理学',
+            'microbiology': '微生物学'
+        };
+
+        let appData = {
+            tests: [],
+            questions: {},
+            reviewSchedule: [],
+            settings: {}
+        };
+
+        // ロード・セーブ
+        function loadData() {
+            const saved = localStorage.getItem('medStudyCompleteData');
+            if (saved) {
+                appData = JSON.parse(saved);
+            } else {
+                Object.keys(SUBJECTS).forEach(subject => {
+                    appData.questions[subject] = {};
+                });
+            }
+
+            const apiKey = localStorage.getItem('claudeApiKey');
+            if (apiKey) document.getElementById('apiKey').value = apiKey;
+
+            updateUI();
+        }
+
+        function saveData() {
+            localStorage.setItem('medStudyCompleteData', JSON.stringify(appData));
+            updateUI();
+        }
+
+        function saveSettings() {
+            const apiKey = document.getElementById('apiKey').value;
+            if (!apiKey.trim()) {
+                alert('API キーを入力してください');
+                return;
+            }
+            localStorage.setItem('claudeApiKey', apiKey);
+            document.getElementById('settingsSaved').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('settingsSaved').style.display = 'none';
+            }, 3000);
+        }
+
+        // タブ切り替え
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.closest('.nav-item').classList.add('active');
+        }
+
+        // テスト設定
+        function setTestSchedule() {
+            const testName = document.getElementById('testName').value;
+            const testDate = document.getElementById('testDate').value;
+            const testSubject = document.getElementById('testSubject').value;
+            const targetScore = document.getElementById('targetScore').value;
+
+            if (!testName || !testDate || !testSubject) {
+                alert('すべて入力してください');
+                return;
+            }
+
+            appData.tests.push({
+                id: Date.now(),
+                name: testName,
+                date: new Date(testDate),
+                subject: testSubject,
+                targetScore: parseInt(targetScore) || 80,
+                createdAt: new Date().toISOString()
+            });
+
+            saveData();
+            alert('✅ テストを設定しました！');
+
+            document.getElementById('testName').value = '';
+            document.getElementById('testDate').value = '';
+            document.getElementById('testSubject').value = '';
+            document.getElementById('targetScore').value = '80';
+        }
+
+        // スライド分析
+        async function analyzeSlide() {
+            const apiKey = localStorage.getItem('claudeApiKey');
+            const slideText = document.getElementById('slideText').value;
+            const subject = document.getElementById('uploadSubject').value;
+            const difficulty = document.getElementById('uploadDifficulty').value;
+
+            if (!apiKey) {
+                alert('API キーを設定してください');
+                return;
+            }
+
+            if (!subject || !slideText.trim()) {
+                alert('教科とテキストを入力してください');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': apiKey,
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 2000,
+                        messages: [{
+                            role: 'user',
+                            content: `${SUBJECTS[subject]}のスライドから${difficulty === 'basic' ? '基礎的な' : '中程度の'}穴埋め問題を10問生成してください。
+
+【スライド内容】
+${slideText}
+
+【出力形式】(JSON)
+{
+  "questions": [
+    {
+      "content": "問題文___",
+      "answer": "答え1|答え2",
+      "explanation": "解説"
+    }
+  ]
+}
+
+必ずJSON形式で返してください。`
+                        }]
+                    })
+                });
+
+                if (!response.ok) throw new Error('API エラー');
+
+                const data = await response.json();
+                const responseText = data.content[0].text;
+                const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+                if (!jsonMatch) throw new Error('形式エラー');
+
+                const jsonData = JSON.parse(jsonMatch[0]);
+
+                if (!appData.questions[subject][difficulty]) {
+                    appData.questions[subject][difficulty] = [];
+                }
+
+                const timestamp = new Date().toISOString();
+                jsonData.questions.forEach((q, index) => {
+                    appData.questions[subject][difficulty].push({
+                        id: Date.now() + index,
+                        content: q.content,
+                        answer: q.answer,
+                        explanation: q.explanation,
+                        difficulty: difficulty,
+                        createdAt: timestamp,
+                        solved: false,
+                    });
+
+                    scheduleReview(appData.questions[subject][difficulty][index].id, subject, difficulty, timestamp);
+                });
+
+                saveData();
+                showSuccess(`✅ ${jsonData.questions.length}問を生成しました！`);
+                document.getElementById('slideText').value = '';
+
+            } catch (error) {
+                showError(`❌ エラー: ${error.message}`);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // 復習スケジュール追加
+        function scheduleReview(questionId, subject, difficulty, createdDate) {
+            const baseDate = new Date(createdDate);
+            const timings = [
+                { days: 1, type: 'review1', description: '1日後' },
+                { days: 3, type: 'review2', description: '3日後' },
+                { days: 7, type: 'review3', description: '1週間' },
+                { days: 14, type: 'review4', description: '2週間' }
+            ];
+
+            timings.forEach(timing => {
+                const reviewDate = new Date(baseDate);
+                reviewDate.setDate(reviewDate.getDate() + timing.days);
+
+                appData.reviewSchedule.push({
+                    questionId: questionId,
+                    subject: subject,
+                    difficulty: difficulty,
+                    reviewDate: reviewDate.toISOString(),
+                    type: timing.type,
+                    description: timing.description,
+                    completed: false
+                });
+            });
+        }
+
+        // 本日の復習
+        function getTodayReviewTasks() {
+            const today = new Date().toDateString();
+            return appData.reviewSchedule.filter(task => 
+                new Date(task.reviewDate).toDateString() === today && !task.completed
+            );
+        }
+
+        // 教科チップ表示
+        function displaySubjectChips() {
+            let html = '';
+            Object.entries(SUBJECTS).forEach(([key, label]) => {
+                const count = getTotalQuestionsBySubject(key);
+                html += `
+                    <span class="subject-chip" onclick="selectSubject('${key}')" style="-webkit-user-select: none;">
+                        ${label} <span style="opacity: 0.7;">(${count})</span>
+                    </span>
+                `;
+            });
+            document.getElementById('subjectChips').innerHTML = html;
+        }
+
+        // 教科選択
+        function selectSubject(subject) {
+            document.querySelectorAll('.subject-chip').forEach(chip => {
+                chip.classList.remove('active');
+            });
+            event.target.closest('.subject-chip').classList.add('active');
+            displaySubjectQuestions(subject);
+        }
+
+        // 教科の問題表示
+        function displaySubjectQuestions(subject) {
+            const subjectQuestions = appData.questions[subject] || {};
+            const totalQuestions = getTotalQuestionsBySubject(subject);
+
+            let html = '';
+            if (totalQuestions === 0) {
+                html = '<div class="card" style="margin-top: 12px;"><p style="text-align: center; color: var(--text-secondary); padding: 20px; font-size: 13px;">問題がまだありません</p></div>';
+            } else {
+                html = `
+                    <div class="card" style="margin-top: 12px;">
+                        <div class="card-header">
+                            <div class="card-title">${SUBJECTS[subject]} - ${totalQuestions}問</div>
+                        </div>
+
+                        <div class="subject-stats">
+                            <div class="stat-mini">
+                                <div class="stat-mini-number">${subjectQuestions.basic?.length || 0}</div>
+                                <div class="stat-mini-label">基礎</div>
+                            </div>
+                            <div class="stat-mini">
+                                <div class="stat-mini-number">${subjectQuestions.intermediate?.length || 0}</div>
+                                <div class="stat-mini-label">中級</div>
+                            </div>
+                            <div class="stat-mini">
+                                <div class="stat-mini-number">${subjectQuestions.advanced?.length || 0}</div>
+                                <div class="stat-mini-label">応用</div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary" style="margin-top: 12px;" onclick="startSubjectReview('${subject}')">
+                            📚 復習開始
+                        </button>
+
+                        <div style="margin-top: 12px;">
+`;
+
+                ['basic', 'intermediate', 'advanced'].forEach(level => {
+                    const questions = subjectQuestions[level] || [];
+                    if (questions.length > 0) {
+                        html += `<div style="font-size: 12px; font-weight: 600; margin: 12px 0 8px 0; padding: 8px 0; border-top: 1px solid var(--border); color: var(--text-primary);">難易度: ${level === 'basic' ? '基礎' : level === 'intermediate' ? '中級' : '応用'}</div>`;
+
+                        questions.forEach(q => {
+                            html += `
+                                <div class="question-box fill-blank clickable" onclick="showQuestionDetail('${subject}', '${q.id}')">
+                                    <div class="question-header">
+                                        <span class="question-type type-auto">AI生成</span>
+                                    </div>
+                                    <div class="question-content">${q.content.substring(0, 60)}...</div>
+                                </div>
+                            `;
+                        });
+                    }
+                });
+
+                html += '</div></div>';
+            }
+
+            document.getElementById('selectedSubjectContent').innerHTML = html;
+        }
+
+        // 質問詳細表示
+        function showQuestionDetail(subject, questionId) {
+            let foundQuestion = null;
+
+            Object.values(appData.questions[subject] || {}).forEach(questions => {
+                const q = questions.find(q => q.id.toString() === questionId.toString());
+                if (q) foundQuestion = q;
+            });
+
+            if (!foundQuestion) return;
+
+            let html = `
+                <div style="margin-bottom: 12px; padding: 12px; background: var(--bg-secondary); border-radius: 8px;">
+                    <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase;">問題</div>
+                    <div style="font-size: 14px; line-height: 1.6; color: var(--text-primary); -webkit-user-select: text;">${foundQuestion.content}</div>
+                </div>
+
+                <button class="btn btn-primary btn-small" style="width: auto;" onclick="toggleAnswer('${subject}-${questionId}')">答えを表示</button>
+
+                <div id="answer-${subject}-${questionId}" style="display: none; margin-top: 12px;">
+                    <div style="margin-bottom: 12px; padding: 12px; background: rgba(16, 185, 129, 0.1); border-left: 3px solid var(--success); border-radius: 6px;">
+                        <div style="font-size: 11px; color: var(--success); margin-bottom: 6px; text-transform: uppercase; font-weight: 600;">正答</div>
+                        <div style="font-size: 14px; color: var(--text-primary); font-weight: 600; -webkit-user-select: text;">${foundQuestion.answer.split('|').join(', ')}</div>
+                    </div>
+
+                    <div style="padding: 12px; background: var(--bg-secondary); border-radius: 6px;">
+                        <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase; font-weight: 600;">解説</div>
+                        <div style="font-size: 13px; line-height: 1.6; color: var(--text-primary); -webkit-user-select: text;">${foundQuestion.explanation}</div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('modalContent').innerHTML = html;
+            document.getElementById('reviewModal').classList.add('active');
+        }
+
+        // 答え表示/非表示
+        function toggleAnswer(key) {
+            const answerBox = document.getElementById(`answer-${key}`);
+            if (answerBox.style.display === 'none') {
+                answerBox.style.display = 'block';
+            } else {
+                answerBox.style.display = 'none';
+            }
+        }
+
+        // 教科の復習開始
+        function startSubjectReview(subject) {
+            const subjectQuestions = appData.questions[subject] || {};
+            let allQuestions = [];
+
+            Object.values(subjectQuestions).forEach(questions => {
+                allQuestions = allQuestions.concat(questions);
+            });
+
+            if (allQuestions.length === 0) {
+                alert('問題がありません');
+                return;
+            }
+
+            let html = '';
+            allQuestions.forEach((q, index) => {
+                html += `
+                    <div style="margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+                        <div style="font-weight: 600; margin-bottom: 8px; color: var(--text-secondary); font-size: 12px;">問題 ${index + 1}</div>
+                        <div style="background: var(--bg-secondary); padding: 12px; border-radius: 8px; margin-bottom: 8px; line-height: 1.6; font-size: 14px; -webkit-user-select: text;">
+                            ${q.content}
+                        </div>
+                        <button class="btn btn-primary btn-small" style="width: auto;" onclick="alert('正答: ' + '${q.answer.split('|').join(', ')}')">答え</button>
+                    </div>
+                `;
+            });
+
+            document.getElementById('modalContent').innerHTML = html;
+            document.getElementById('reviewModal').classList.add('active');
+        }
+
+        // 教科の総問題数
+        function getTotalQuestionsBySubject(subject) {
+            const subjectQuestions = appData.questions[subject] || {};
+            let total = 0;
+            Object.values(subjectQuestions).forEach(questions => {
+                total += questions.length;
+            });
+            return total;
+        }
+
+        // UI更新
+        function updateUI() {
+            updateDashboard();
+            displayTestList();
+            displaySubjectChips();
+            displayReviewSchedule();
+        }
+
+        // ダッシュボード更新
+        function updateDashboard() {
+            if (appData.tests.length > 0) {
+                const test = appData.tests[appData.tests.length - 1];
+                const testDate = new Date(test.date);
+                const today = new Date();
+                const daysLeft = Math.ceil((testDate - today) / (1000 * 60 * 60 * 24));
+                document.getElementById('daysLeft').textContent = daysLeft > 0 ? daysLeft : '本日';
+            }
+
+            let totalQuestions = 0;
+            Object.values(appData.questions).forEach(subject => {
+                Object.values(subject).forEach(questions => {
+                    totalQuestions += questions.length;
+                });
+            });
+            document.getElementById('totalQuestions').textContent = totalQuestions;
+
+            let solvedCount = 0;
+            Object.values(appData.questions).forEach(subject => {
+                Object.values(subject).forEach(questions => {
+                    solvedCount += questions.filter(q => q.solved).length;
+                });
+            });
+
+            const progressPercent = totalQuestions > 0 ? Math.round((solvedCount / totalQuestions) * 100) : 0;
+            document.getElementById('progressPercent').textContent = progressPercent + '%';
+            document.getElementById('progressBar').style.width = progressPercent + '%';
+
+            const todayTasks = getTodayReviewTasks();
+            let tasksHTML = '';
+            if (todayTasks.length === 0) {
+                tasksHTML = '<p style="text-align: center; color: var(--text-secondary); font-size: 13px;">本日のタスクはありません</p>';
+            } else {
+                tasksHTML = '<div style="display: flex; flex-direction: column; gap: 8px;">';
+                todayTasks.forEach(task => {
+                    tasksHTML += `
+                        <div style="padding: 10px; background: var(--bg-secondary); border-left: 3px solid var(--warning); border-radius: 6px; font-size: 13px;">
+                            <div style="font-weight: 600; color: var(--text-primary);">🔄 ${task.description} - ${SUBJECTS[task.subject]}</div>
+                        </div>
+                    `;
+                });
+                tasksHTML += '</div>';
+            }
+            document.getElementById('todayTasksContent').innerHTML = tasksHTML;
+
+            let subjectProgressHTML = '<div class="subject-stats">';
+            Object.entries(SUBJECTS).forEach(([key, label]) => {
+                const count = getTotalQuestionsBySubject(key);
+                subjectProgressHTML += `
+                    <div class="stat-mini">
+                        <div class="stat-mini-number">${count}</div>
+                        <div class="stat-mini-label">${label}</div>
+                    </div>
+                `;
+            });
+            subjectProgressHTML += '</div>';
+            document.getElementById('subjectProgressContent').innerHTML = subjectProgressHTML;
+        }
+
+        // テストリスト表示
+        function displayTestList() {
+            let html = '';
+            if (appData.tests.length === 0) {
+                html = '<p style="font-size: 12px; color: var(--text-secondary);">テストはまだ設定されていません</p>';
+            } else {
+                appData.tests.forEach((test) => {
+                    const testDate = new Date(test.date);
+                    const today = new Date();
+                    const daysLeft = Math.ceil((testDate - today) / (1000 * 60 * 60 * 24));
+
+                    html += `
+                        <div style="padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px;">
+                            <div style="font-weight: 600; color: var(--text-primary); font-size: 14px;">${test.name}</div>
+                            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">
+                                📅 ${testDate.toLocaleDateString('ja-JP')} (あと${daysLeft}日)<br>
+                                🎯 目標: ${test.targetScore}点
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('testListContent').innerHTML = html;
+        }
+
+        // 復習スケジュール表示
+        function displayReviewSchedule() {
+            const today = new Date().toDateString();
+            const reviewTasks = appData.reviewSchedule.filter(task => !task.completed);
+
+            let html = '';
+            if (reviewTasks.length === 0) {
+                html = '<p style="text-align: center; color: var(--text-secondary); padding: 16px; font-size: 13px;">復習対象がありません</p>';
+            } else {
+                reviewTasks.forEach(task => {
+                    const isToday = new Date(task.reviewDate).toDateString() === today;
+                    const reviewDate = new Date(task.reviewDate);
+
+                    html += `
+                        <div class="question-box ${isToday ? 'review-due' : ''}">
+                            <div class="question-header">
+                                <span class="question-type type-review">${task.description}</span>
+                                <span style="font-size: 11px; color: var(--text-secondary);">${reviewDate.toLocaleDateString('ja-JP')}</span>
+                            </div>
+                            <div style="color: var(--text-secondary); font-size: 12px;">
+                                ${SUBJECTS[task.subject]}
+                            </div>
+                            ${isToday ? '<div style="margin-top: 8px; padding: 6px; background: var(--warning); color: white; border-radius: 4px; font-size: 11px; font-weight: 600;">📌 本日の復習</div>' : ''}
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('reviewQuestionsContent').innerHTML = html;
+        }
+
+        // ローディング
+        function showLoading() {
+            document.getElementById('loadingState').style.display = 'block';
+            document.getElementById('analysisMessage').style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = true;
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = false;
+        }
+
+        function showSuccess(message) {
+            document.getElementById('analysisMessage').innerHTML = `<div class="alert alert-success">${message}</div>`;
+            document.getElementById('analysisMessage').style.display = 'block';
+        }
+
+        function showError(message) {
+            document.getElementById('analysisMessage').innerHTML = `<div class="alert alert-danger">${message}</div>`;
+            document.getElementById('analysisMessage').style.display = 'block';
+        }
+
+        // モーダル
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // データ管理
+        function exportData() {
+            const jsonStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `medstudy-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        appData = JSON.parse(event.target.result);
+                        saveData();
+                        alert('✅ インポート完了！');
+                    } catch (error) {
+                        alert('❌ ファイル形式が正しくありません');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function resetAllData() {
+            if (confirm('⚠️ すべてのデータを削除しますか？')) {
+                localStorage.removeItem('medStudyCompleteData');
+                appData = { tests: [], questions: {}, reviewSchedule: [], settings: {} };
+                Object.keys(SUBJECTS).forEach(subject => {
+                    appData.questions[subject] = {};
+                });
+                updateUI();
+                alert('✅ 削除完了！');
+            }
+        }
+
+        // 初期化
+        loadData();
+
+        // iOS PWA対応
+        if (window.navigator.standalone === true) {
+            document.body.style.paddingTop = 'env(safe-area-inset-top)';
+        }
+    </script>
+</body>
+</html>
